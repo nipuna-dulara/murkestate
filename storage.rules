@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// Bank transfer receipts.
+//
+// Guests are not signed in, so anyone can *write* a receipt under a booking
+// id — but nobody except staff can read one back. That asymmetry is the point:
+// a receipt carries account details and must never be publicly fetchable, and
+// the worst an abuser can do is push junk files that an admin ignores.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Mirrors isAdmin() in firestore.rules — one staff list, two services.
+    // If cross-service reads are ever unavailable for your project, swap this
+    // for a custom claim: request.auth.token.admin == true
+    function isAdmin() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    // The folder name has to be a booking that actually exists, so the bucket
+    // cannot be used as free anonymous file hosting.
+    function bookingExists(bookingId) {
+      return firestore.exists(/databases/(default)/documents/bookings/$(bookingId));
+    }
+
+    match /receipts/{bookingId}/{fileName} {
+      allow read: if isAdmin();
+
+      // `resource == null` is the load-bearing part: a slip already filed can
+      // never be written over, so what an admin reviewed is what was sent.
+      // The app always uploads to a fresh timestamped name, so a guest sending
+      // a corrected slip adds a file rather than replacing one.
+      // Size and type mirror RECEIPT in lib/booking-config.ts.
+      allow create: if resource == null
+        && bookingExists(bookingId)
+        && request.resource.size < 10 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType == 'application/pdf');
+
+      allow update, delete: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,193 @@
+rules_version = '2';
+
+// Murk Estate booking rules.
+//
+// The web config in .env.local is public by design, so this file is the only
+// thing standing between a stranger and the booking data. The shape of it:
+//
+//   admins/{uid}         staff list, created by hand in the Firebase console
+//   settings/booking     rate card + bank details, world-readable, admin-write
+//   availability/{date}  one doc per blocked night, doc id is YYYY-MM-DD
+//   bookings/{id}        one doc per booking, id is the guest's private key
+//
+// Guests are never signed in. They may claim free nights and file a receipt;
+// everything else — confirming, rejecting, re-pricing, reading the book — is
+// admin only.
+//
+// NOTE: the limits below mirror lib/booking-config.ts (STAY.maxGuests,
+// STAY.maxNights, HOLD_HOURS). Raise them there and you must raise them here.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isDateKey(value) {
+      return value is string && value.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    // 'YYYY-MM-DD' -> timestamp, so the rules can do date arithmetic of their
+    // own rather than trusting a night count the client sent.
+    function asDate(key) {
+      return timestamp.date(
+        int(key.split('-')[0]), int(key.split('-')[1]), int(key.split('-')[2])
+      );
+    }
+
+    function nightsBetween(checkIn, checkOut) {
+      return (asDate(checkOut) - asDate(checkIn)).seconds() / 86400;
+    }
+
+    // ---- Staff list ------------------------------------------------------
+    // Add an admin by creating an empty doc at admins/<uid> in the console.
+    // Nothing in the app can write here, so a compromised client cannot make
+    // itself staff.
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // ---- Settings --------------------------------------------------------
+    // Public read: a guest has to see the nightly rate and the account they
+    // are paying into. Only staff can change either.
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---- Availability ----------------------------------------------------
+    // Publicly readable: this is what paints the calendar green, yellow and
+    // red for visitors who are not signed in.
+    match /availability/{date} {
+
+      // A guest may only ever write a *pending* hold on a night, and only one
+      // that expires soon — so nobody can squat the calendar indefinitely.
+      function isValidHold() {
+        let d = request.resource.data;
+        return isDateKey(date)
+          && d.keys().hasOnly(['status', 'bookingId', 'holdExpiresAt', 'updatedAt'])
+          && d.status == 'pending'
+          && d.bookingId is string
+          && d.bookingId.size() > 0
+          && d.holdExpiresAt is timestamp
+          && d.holdExpiresAt > request.time
+          && d.holdExpiresAt < request.time + duration.value(14, 'd')
+          && d.updatedAt == request.time;
+      }
+
+      // An expired hold is nobody's night any more, so the next guest may
+      // take it over. A confirmed booking ('booked') never matches this.
+      function isLapsedHold() {
+        return resource.data.status == 'pending'
+          && resource.data.holdExpiresAt is timestamp
+          && resource.data.holdExpiresAt < request.time;
+      }
+
+      allow read: if true;
+      allow create: if isAdmin() || isValidHold();
+      allow update: if isAdmin() || (isLapsedHold() && isValidHold());
+      allow delete: if isAdmin();
+    }
+
+    // ---- Bookings --------------------------------------------------------
+    match /bookings/{bookingId} {
+
+      // Recomputes the quote from the live rate card. Mirrors quoteStay() in
+      // lib/bookings.ts — if you change the pricing formula, change both.
+      // Falls back to accepting the client's figure when settings/booking has
+      // never been written, so a fresh project is not bricked; the admin UI
+      // still flags any mismatch before a payment is approved.
+      function priceIsHonest(d) {
+        return !exists(/databases/$(database)/documents/settings/booking)
+          || d.quote.total == expectedTotal(d);
+      }
+
+      function expectedTotal(d) {
+        let r = get(/databases/$(database)/documents/settings/booking).data.rates;
+        let n = d.nights.size();
+        let extra = d.guests > r.includedGuests ? d.guests - r.includedGuests : 0;
+        let vehicles = d.transport == 'estate_transfer'
+          ? math.ceil(d.guests / (r.transferSeatsPerVehicle * 1.0))
+          : 0;
+        return n * r.perNight
+          + n * extra * r.extraGuestPerNight
+          + (n > 0 ? r.cleaningFee : 0)
+          + vehicles * r.transferPerVehicle;
+      }
+
+      function isValidNewBooking() {
+        let d = request.resource.data;
+        return d.keys().hasOnly([
+            'reference', 'name', 'email', 'phone', 'guests', 'checkIn', 'checkOut',
+            'nights', 'transport', 'message', 'quote', 'status', 'termsAcceptedAt',
+            'holdExpiresAt', 'createdAt', 'updatedAt'
+          ])
+          && d.keys().hasAll([
+            'reference', 'name', 'email', 'phone', 'guests', 'checkIn', 'checkOut',
+            'nights', 'transport', 'message', 'quote', 'status', 'termsAcceptedAt',
+            'holdExpiresAt', 'createdAt', 'updatedAt'
+          ])
+          // A booking always starts unpaid. Only an admin can move it on.
+          && d.status == 'pending_payment'
+          && d.reference is string && d.reference.size() <= 20
+          && d.name is string && d.name.size() > 1 && d.name.size() <= 120
+          && d.email is string && d.email.size() <= 200
+             && d.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+          && d.phone is string && d.phone.size() > 4 && d.phone.size() <= 40
+          && d.message is string && d.message.size() <= 2000
+          && d.guests is int && d.guests >= 1 && d.guests <= 10
+          && isDateKey(d.checkIn) && isDateKey(d.checkOut) && d.checkIn < d.checkOut
+          // The night list has to actually match the dates. Without this a
+          // guest could book ten nights while holding — and paying for — one.
+          && d.nights is list
+          && d.nights.size() == nightsBetween(d.checkIn, d.checkOut)
+          && d.nights.size() >= 1 && d.nights.size() <= 14
+          && d.nights[0] == d.checkIn
+          && d.transport in ['own_4x4', 'hike', 'estate_transfer']
+          && d.quote is map && d.quote.total is number && d.quote.total >= 0
+          && priceIsHonest(d)
+          && d.holdExpiresAt is timestamp
+          // Server-stamped, so a guest cannot backdate their own booking.
+          && d.termsAcceptedAt == request.time
+          && d.createdAt == request.time
+          && d.updatedAt == request.time;
+      }
+
+      // The one update a guest is allowed: attaching a transfer receipt,
+      // which moves the booking into the admin's review queue. The path is
+      // pinned to this booking so nobody can point at someone else's file.
+      function isReceiptUpload() {
+        let d = request.resource.data;
+        return resource.data.status in ['pending_payment', 'under_review']
+          && d.diff(resource.data).affectedKeys().hasOnly([
+               'receiptPath', 'receiptName', 'receiptUploadedAt', 'status', 'updatedAt'
+             ])
+          && d.status == 'under_review'
+          && d.receiptPath is string
+          && d.receiptPath.matches('^receipts/' + bookingId + '/.+')
+          && d.receiptName is string && d.receiptName.size() <= 200
+          && d.receiptUploadedAt == request.time
+          && d.updatedAt == request.time;
+      }
+
+      // `get` is open because the document id is a 20-character random string
+      // that only the guest who made the booking is given — it is the key to
+      // their own booking page. `list` stays shut, so the id cannot be
+      // discovered by enumerating the collection.
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isValidNewBooking();
+      allow update: if isAdmin() || isReceiptUpload();
+      allow delete: if isAdmin();
+    }
+
+    // Anything not named above is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
