@@ -16,7 +16,7 @@ export const ACKNOWLEDGEMENTS = [
     id: "safety",
     label: "I understand that my safety, and my party's, is my own responsibility.",
     detail:
-      "Murk Nature Resort sits on open mountain terrain with unfenced drops, streams, wildlife and weather that turns fast. There is no lifeguard, no night security patrol and no on-site medical facility. The nearest hospital is roughly an hour away over rough road.",
+      "Murk Nature Resort sits on open mountain terrain with unfenced drops, streams, wildlife and weather that turns fast. The natural pool is up to 5.5 feet deep and unsupervised. There is no lifeguard, no night security patrol and no on-site medical facility. The nearest hospital is roughly an hour away over rough road.",
   },
   {
     id: "access",
@@ -28,7 +28,7 @@ export const ACKNOWLEDGEMENTS = [
     id: "expectations",
     label: "I understand this is a private, self-catered nature stay, not a hotel.",
     detail:
-      "You get the whole bungalow to yourselves — real beds, attached bathrooms, a fully equipped kitchen, a natural spring-water pool and an extraordinary view. Food is not included: bring your own, or ask us to arrange a chef. There is no reception or room service. Expect insects, solar-dependent power, patchy signal and the sounds of the forest at night.",
+      "You get the whole bungalow to yourselves — real beds, attached bathrooms, a fully equipped kitchen, a natural spring-water pool and an extraordinary view. Food is not included: bring your own, or ask us to arrange a chef. There is no reception or room service. Expect insects, the odd power cut (generator power is available), patchy signal and the sounds of the forest at night.",
   },
 ] as const
 
@@ -43,6 +43,7 @@ export function buildTermsSections(RATES: Rates): TermsSection[] {
     body: [
       "Murk Nature Resort is a private hillside property in open mountain terrain. There are unfenced drops, uneven ground, streams that swell after rain, insects, snakes and other wildlife. Paths are unlit at night.",
       "You enter and stay at your own risk. We do not employ lifeguards, night security or medical staff, and there is no clinic on site — the nearest hospital is around an hour away over rough road.",
+      "The natural swimming pool is up to 5.5 feet (about 1.7 m) deep at its deepest point, and there is no lifeguard. Swimming is entirely at your own risk: safety in and around the pool is your responsibility, including watching over children and anyone who cannot swim confidently.",
       "You are responsible for supervising everyone in your party at all times, and children must never be left unattended anywhere at the resort. Guests who are unwell, unsteady on their feet, pregnant, or who have mobility, cardiac or respiratory conditions should speak to us before booking.",
       "We strongly recommend you carry your own travel and medical insurance. To the fullest extent permitted by law, Murk Nature Resort accepts no liability for injury, illness, loss or damage to property arising from your stay, except where caused by our own negligence.",
     ],
@@ -63,9 +64,9 @@ export function buildTermsSections(RATES: Rates): TermsSection[] {
     id: "expectations",
     title: "3. What this is — and what it isn't",
     body: [
-      "Murk Nature Resort is a secluded private bungalow, booked by one party at a time: two bedrooms with attached bathrooms, a dormitory with a shared bathroom, a natural spring-water pool, a fully equipped kitchen with gas and cooking facilities, BBQ facilities and a campfire.",
+      "Murk Nature Resort is a secluded private bungalow, booked by one party at a time: two bedrooms with attached bathrooms, a dormitory with a shared bathroom, a natural spring-water pool, a fully equipped kitchen with gas and cooking facilities, BBQ facilities and a campfire. A music player and karaoke mics are also available for your evenings.",
       "Food is not included in the package. Guests are welcome to bring their own food and cook it in the kitchen. A chef is available on request, arranged with us in advance.",
-      "It is not a hotel and we do not want you to arrive expecting one. There is no reception, restaurant or room service. Power is solar-dependent and can be limited after cloudy days. Mobile signal is patchy and Wi-Fi is not guaranteed. Insects are part of the setting. Nights are loud with forest, and mornings start early with birds.",
+      "It is not a hotel and we do not want you to arrive expecting one. There is no reception, restaurant or room service. Power cuts can happen on the mountain; generator power is available when they do. Mobile signal is patchy and Wi-Fi is not guaranteed. Insects are part of the setting. Nights are loud with forest, and mornings start early with birds.",
       "Booking with us means you are choosing this deliberately. Disappointment that the experience is not a hotel is not grounds for a refund.",
     ],
   },

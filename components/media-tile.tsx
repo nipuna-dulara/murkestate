@@ -14,10 +14,12 @@ interface MediaTileProps {
   className?: string
   /** First things on the page load straight away rather than lazily. */
   eager?: boolean
+  /** Hide the caption that slides in on hover. */
+  noCaption?: boolean
 }
 
 /** A clickable photo or silent clip that opens the lightbox. */
-export function MediaTile({ item, onOpen, fill, className, eager }: MediaTileProps) {
+export function MediaTile({ item, onOpen, fill, className, eager, noCaption }: MediaTileProps) {
   const media = "absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"
 
   return (
@@ -52,9 +54,9 @@ export function MediaTile({ item, onOpen, fill, className, eager }: MediaTilePro
         </span>
       )}
 
-      <span className="pointer-events-none absolute inset-x-0 bottom-0 hidden bg-gradient-to-t from-black/65 via-black/25 to-transparent px-4 pt-14 pb-4 text-sm text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 md:block">
+      {!noCaption && <span className="pointer-events-none absolute inset-x-0 bottom-0 hidden bg-gradient-to-t from-black/65 via-black/25 to-transparent px-4 pt-14 pb-4 text-sm text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 md:block">
         {item.caption}
-      </span>
+      </span>}
     </button>
   )
 }

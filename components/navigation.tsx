@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { href: "/accommodation", label: "Accommodation" },
   { href: "/experience", label: "Experiences" },
   { href: "/gallery", label: "Gallery" },
+  { href: "/story", label: "Our Story" },
 ]
 
 export function Navigation() {

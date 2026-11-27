@@ -10,7 +10,7 @@ import { VideoCarousel } from "@/components/video-carousel"
 import { SettingsProvider, useRates } from "@/components/settings-provider"
 import { CONTACT, formatMoney } from "@/lib/booking-config"
 import { plural } from "@/lib/bookings"
-import { DORMITORY, GROUNDS, GARDEN_ROOM, MOUNTAIN_VIEW_ROOM, SHARED_SPACES } from "@/lib/media"
+import { BUNGALOW_AT_NIGHT, DORMITORY, GROUNDS, GARDEN_ROOM, MOUNTAIN_VIEW_ROOM, SHARED_SPACES, STORY } from "@/lib/media"
 
 const images = {
   hero: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/IMG_1196_SnapseedCopy-C7v278byqMRwJ3pXvIDEwqJ25sH9d9.jpg",
@@ -77,25 +77,14 @@ export default function Home() {
 
       {/* Hero Video Carousel */}
       <VideoCarousel slides={heroSlides} interval={6000}>
-        <motion.div
+        <motion.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.3 }}
-          className="absolute inset-0 flex flex-col items-center justify-center px-6 pt-16 [text-shadow:0_2px_16px_rgba(0,0,0,0.45)]"
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="absolute bottom-20 md:bottom-24 left-6 md:left-12 lg:left-20 text-left font-serif italic text-xl md:text-2xl max-w-[16rem] md:max-w-none leading-snug [text-shadow:0_1px_12px_rgba(0,0,0,0.5)]"
         >
-          <img
-            src="/brand/murk-logo.webp"
-            alt="Murk"
-            width={392}
-            height={480}
-            className="w-32 md:w-44 h-auto mb-6 drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]"
-          />
-          <p className="text-xs md:text-sm tracking-[0.35em] uppercase mb-3 opacity-90">Murk Nature Resort</p>
-          <h1 className="font-serif italic text-3xl md:text-5xl lg:text-6xl text-balance">
-            Your private mountain-top escape
-          </h1>
-          <p className="mt-4 text-sm md:text-base opacity-90">About 2 hours from Colombo</p>
-        </motion.div>
+          Your private mountain-top escape
+        </motion.h1>
       </VideoCarousel>
 
       {/* Split Section - Wild within reach style */}
@@ -278,6 +267,60 @@ export default function Home() {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Our story — then and now */}
+      <section className="bg-cream-dark py-20 md:py-28 px-6 md:px-12 lg:px-20">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-12 lg:gap-16 items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+          >
+            <p className="text-sm tracking-widest uppercase mb-4 text-navy/50">Our story</p>
+            <h2 className="font-serif italic text-navy text-3xl md:text-4xl lg:text-5xl mb-6">
+              Built from a bare hillside
+            </h2>
+            <p className="text-navy/70 text-base md:text-lg leading-relaxed mb-8">
+              Murk began as open grassland on the ridge. Terraces were cut, the pond was dug and
+              filled, and the bungalow rose beside the water. See how it came together.
+            </p>
+            <Link
+              href="/story"
+              className="inline-block px-6 py-3 border border-navy text-navy hover:bg-navy hover:text-white transition-all text-sm tracking-wide"
+            >
+              Read our story
+            </Link>
+          </motion.div>
+          <Link href="/story" aria-label="Read our story" className="grid grid-cols-2 gap-3 md:gap-4 group">
+            {[
+              { label: "Then", item: STORY.items[0], focus: "50% 50%" },
+              // The house sits left of centre in this wide night shot.
+              { label: "Now", item: BUNGALOW_AT_NIGHT, focus: "43% 50%" },
+            ].map(({ label, item, focus }, i) => (
+              <motion.div
+                key={label}
+                className={`relative aspect-[3/4] overflow-hidden ${i === 1 ? "mt-10 md:mt-16" : ""}`}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8, delay: i * 0.15 }}
+              >
+                <img
+                  src={item.thumb}
+                  alt={item.alt}
+                  loading="lazy"
+                  style={{ objectPosition: focus }}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-[1.04]"
+                />
+                <span className="absolute top-3 left-3 bg-navy/80 text-white px-3 py-1.5 text-xs tracking-[0.3em] uppercase">
+                  {label}
+                </span>
+              </motion.div>
+            ))}
+          </Link>
         </div>
       </section>
 

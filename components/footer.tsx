@@ -22,6 +22,7 @@ export function Footer() {
               <Link href="/accommodation" className="hover:text-white transition-colors">Accommodation</Link>
               <Link href="/experience" className="hover:text-white transition-colors">Experiences</Link>
               <Link href="/gallery" className="hover:text-white transition-colors">Gallery</Link>
+              <Link href="/story" className="hover:text-white transition-colors">Our Story</Link>
               <Link href="/reserve" className="hover:text-white transition-colors">Reserve</Link>
               <Link href="/booking" className="hover:text-white transition-colors">Find your booking</Link>
             </div>

@@ -156,6 +156,14 @@ export const ROAD: MediaGroup = {
   ],
 }
 
+/** The bungalow today. Also the "now" in the story's then-and-now. */
+export const BUNGALOW_AT_NIGHT = photo(
+  "estate/bungalow-at-night",
+  "Murk Nature Resort bungalow lit up at night, reflected in the pond",
+  "The bungalow glows softly in the darkness",
+  LANDSCAPE,
+)
+
 export const GROUNDS: MediaGroup = {
   id: "the-grounds",
   label: "The grounds",
@@ -163,7 +171,7 @@ export const GROUNDS: MediaGroup = {
   eyebrow: "Pool & views",
   blurb: "A secluded stone-and-timber bungalow on a mountain top, with the hills on every side.",
   items: [
-    single(`${BLOB}/IMG_1196_SnapseedCopy-C7v278byqMRwJ3pXvIDEwqJ25sH9d9.jpg`, "Murk Nature Resort bungalow lit up at night, reflected in the pond", "The bungalow glows softly in the darkness", { width: 4032, height: 2268 }),
+    BUNGALOW_AT_NIGHT,
     photo("estate/stone-house", "Stone walls and a timber balcony on the side of the house", "Stone walls, timber balconies"),
     single(`${BLOB}/IMG_9917%202.JPG-SuFTBvzuFQLm1tx94LnMt0vJPQMhdI.jpeg`, "Natural swimming pool with mountain views", "Mountain-fed water, endless horizons", { width: 2268, height: 4032 }),
     single(`${BLOB}/IMG_0770-8tzaMiTXBWhiOW7Xg6YndsosFa9b4N.jpg`, "Sunset over the mountains", "Each sunset paints a new picture", { width: 2268, height: 4032 }),
@@ -171,5 +179,28 @@ export const GROUNDS: MediaGroup = {
   ],
 }
 
+const STORY_LANDSCAPE = { width: 1600, height: 1200 }
+
+/** How the place was built, in rough order. The /story page tells it in full. */
+export const STORY: MediaGroup = {
+  id: "the-story",
+  label: "How it was built",
+  title: "How it was built",
+  eyebrow: "Our story",
+  blurb: "From open grassland to a bungalow beside the water — the land, the earthworks and the finish.",
+  items: [
+    photo("story/01-the-land", "Open grassland on a hillside with a few scattered trees", "The land as we found it", STORY_LANDSCAPE),
+    photo("story/02-clearing", "An excavator clearing and levelling earth on the hillside", "Clearing the slope", STORY_LANDSCAPE),
+    photo("story/03-terraces", "Newly cut terraces edged with stone across the bare hillside", "Shaping the terraces", STORY_LANDSCAPE),
+    photo("story/04-digging-the-pond", "A freshly dug pit with stones piled beside it and water at the bottom", "Digging for the water", { width: 1200, height: 1600 }),
+    photo("story/05-first-water", "A new concrete-walled pool with its first water, surrounded by bare earth", "The first water", STORY_LANDSCAPE),
+    photo("story/06-the-house-rises", "A muddy pond in the foreground with a house under construction behind it", "The house rises behind the pond", STORY_LANDSCAPE),
+    photo("story/07-grass-returns", "The filled pond with fresh grass growing along its banks", "Grass returns to the banks", STORY_LANDSCAPE),
+    photo("story/08-paths-and-planting", "A view across the site with paths, new planting and buildings among the trees", "Paths and planting", STORY_LANDSCAPE),
+    photo("story/09-stone-banks", "Clear water edged with stone and tall grass under a blue sky", "Stone-edged banks", STORY_LANDSCAPE),
+    photo("story/10-finished", "The finished bungalow reflected in the pond, with lawns and trees around", "Finished: the bungalow by the water", STORY_LANDSCAPE),
+  ],
+}
+
 /** Gallery order. */
-export const GALLERY: MediaGroup[] = [MOUNTAIN_VIEW_ROOM, GARDEN_ROOM, DORMITORY, SHARED_SPACES, FOOD, ROAD, GROUNDS]
+export const GALLERY: MediaGroup[] = [MOUNTAIN_VIEW_ROOM, GARDEN_ROOM, DORMITORY, SHARED_SPACES, FOOD, ROAD, GROUNDS, STORY]
