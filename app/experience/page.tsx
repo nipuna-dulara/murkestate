@@ -1,9 +1,16 @@
 "use client"
 
+import { useState } from "react"
 import { motion } from "framer-motion"
 import Image from "next/image"
+import Link from "next/link"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
+import { MediaTile } from "@/components/media-tile"
+import { MediaLightbox } from "@/components/media-lightbox"
+import { FOOD } from "@/lib/media"
+
+const foodClips = FOOD.items.filter((item) => item.kind === "video")
 
 const images = {
   hero: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/IMG_1196_SnapseedCopy-C7v278byqMRwJ3pXvIDEwqJ25sH9d9.jpg",
@@ -16,30 +23,32 @@ const experiences = [
   {
     title: "Morning Swim",
     subtitle: "Begin with water",
-    description: "Our natural pool, carved into the hillside, catches the first light of day. Fed by mountain springs, the water is cool and refreshing. Swim with panoramic views of the valley stretching to distant peaks.",
+    description: "Our natural swimming pool catches the first light of day. It is filled with fresh spring water, cool and refreshing, and you swim with panoramic views of the valley stretching to distant peaks.",
     image: images.pool,
   },
   {
-    title: "Garden Walks",
-    subtitle: "Connect with the land",
-    description: "Wander through acres of cultivated gardens where spices, tropical fruits, and medicinal herbs grow. Our gardener shares knowledge passed down through generations about traditional Sri Lankan agriculture.",
+    title: "Nature Walks",
+    subtitle: "Breathe in the mountain air",
+    description: "Lush greenery, beautiful natural landscapes and fresh mountain air on every side. Set out on a walk through the scenic surroundings and listen for the many birds that call these hills home.",
     image: images.sunset,
   },
   {
-    title: "Outdoor Feasts",
+    title: "BBQ & Campfire",
     subtitle: "Gather around fire",
-    description: "As evening approaches, we prepare meals over open flames using produce from our gardens and locally sourced ingredients. Each dish tells a story of this land and its people.",
+    description: "As evening comes, light the BBQ with your group and cook what you brought up the mountain. Then settle in around the campfire — the camping part of the stay, with a real bed waiting afterwards.",
     image: images.bbq,
   },
   {
     title: "Starlit Nights",
     subtitle: "Embrace the silence",
-    description: "Far from city lights, the night sky reveals itself in full glory. Sit by the pond as the estate glows softly in the darkness, listening to the symphony of nocturnal creatures.",
+    description: "Far from city lights, the night sky reveals itself in full glory. Sit by the pond as the bungalow glows softly in the darkness, listening to the symphony of nocturnal creatures.",
     image: images.hero,
   },
 ]
 
 export default function ExperiencePage() {
+  const [openClip, setOpenClip] = useState<number | null>(null)
+
   return (
     <main className="bg-cream text-navy">
       <Navigation />
@@ -48,7 +57,7 @@ export default function ExperiencePage() {
       <section className="relative h-[70vh] overflow-hidden">
         <Image
           src={images.pool}
-          alt="Natural swimming pool at Murk Estate"
+          alt="Natural swimming pool at Murk Nature Resort"
           fill
           priority
           className="object-cover"
@@ -78,10 +87,10 @@ export default function ExperiencePage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            At Murk Estate, we don&apos;t offer a list of amenities. We offer moments. 
-            The cool embrace of mountain-fed water at dawn. The scent of spices drifting 
-            from the garden. The crackling warmth of an evening fire. Here, each day 
-            unfolds as a journey through the rhythms of nature and the traditions of this land.
+            Escape the crowds for breathtaking mountain views, fresh air, lush greenery and the
+            beautiful sounds of nature. Whether you&apos;re enjoying your morning coffee overlooking
+            the mountains or spending an evening around the campfire, every moment is an
+            opportunity to unwind.
           </motion.p>
         </div>
       </section>
@@ -120,6 +129,54 @@ export default function ExperiencePage() {
         </section>
       ))}
 
+      {/* Food & fire — the table, filmed */}
+      <section className="py-24 md:py-32 px-6 md:px-12 lg:px-20 bg-navy text-white overflow-hidden">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.25fr] gap-12 lg:gap-16 items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <p className="text-sm tracking-[0.3em] uppercase text-white/50 mb-6">Food &amp; cooking</p>
+            <h2 className="font-serif italic text-3xl md:text-5xl mb-6">{FOOD.title}</h2>
+            <p className="text-white/70 leading-relaxed mb-4">
+              Guests are welcome to bring their own food — food is not included in the package.
+              Prepare your favourite meals in our fully equipped kitchen, with gas and cooking
+              facilities, enjoy a BBQ with your group, and spend a relaxing evening around the
+              campfire.
+            </p>
+            <p className="text-white/70 leading-relaxed mb-8">
+              Rather not cook? A chef is available on request — let us know when you book.
+            </p>
+            <Link
+              href="/gallery#food"
+              className="inline-block px-8 py-3 border border-white text-sm tracking-widest uppercase hover:bg-white hover:text-navy transition-colors"
+            >
+              More in the gallery
+            </Link>
+          </motion.div>
+
+          <motion.div
+            className="-mx-6 md:-mx-12 lg:mx-0"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-6 md:px-12 lg:px-0 pb-2 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {foodClips.map((clip, i) => (
+                <figure
+                  key={clip.src}
+                  className={`w-[62%] sm:w-[40%] shrink-0 snap-center lg:w-auto ${i === 1 ? "lg:translate-y-10" : ""}`}
+                >
+                  <MediaTile item={clip} onOpen={() => setOpenClip(i)} />
+                  <figcaption className="text-xs text-white/50 mt-3">{clip.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Seasonal Activities */}
       <section className="py-24 md:py-32 px-6 md:px-12 lg:px-20">
         <div className="max-w-6xl mx-auto">
@@ -130,7 +187,7 @@ export default function ExperiencePage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              Seasonal
+              Experience the beauty of nature
             </motion.p>
             <motion.h2
               className="font-serif italic text-3xl md:text-5xl text-navy"
@@ -139,18 +196,18 @@ export default function ExperiencePage() {
               viewport={{ once: true }}
               transition={{ delay: 0.1 }}
             >
-              Every season has its gifts
+              A unique mountain-top experience
             </motion.h2>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
-              { title: "Tea Plantation Tours", desc: "Visit nearby estates to learn the art of Ceylon tea production" },
-              { title: "Bird Watching", desc: "Over 200 species of birds call this region home" },
-              { title: "Village Walks", desc: "Explore traditional villages and meet local artisans" },
-              { title: "Waterfall Treks", desc: "Discover hidden cascades in the surrounding hills" },
-              { title: "Cooking Classes", desc: "Learn to prepare authentic Sri Lankan cuisine" },
-              { title: "Meditation & Yoga", desc: "Begin your day with guided practice in nature" },
+              { title: "Mountain Views", desc: "Breathtaking views of the surrounding mountain ranges" },
+              { title: "Lush Greenery", desc: "Beautiful natural landscapes on every side" },
+              { title: "Birdsong", desc: "A variety of birds and the peaceful sounds of nature" },
+              { title: "Nature Walks", desc: "Scenic surroundings and opportunities to explore on foot" },
+              { title: "Fresh Air", desc: "Fresh mountain air and a relaxing atmosphere" },
+              { title: "Campfire Nights", desc: "A camping experience around the fire, under the stars" },
             ].map((item, i) => (
               <motion.div
                 key={item.title}
@@ -172,7 +229,7 @@ export default function ExperiencePage() {
       <section className="relative h-[50vh] overflow-hidden">
         <Image
           src={images.hero}
-          alt="Murk Estate at night"
+          alt="Murk Nature Resort at night"
           fill
           className="object-cover"
         />
@@ -184,7 +241,7 @@ export default function ExperiencePage() {
             viewport={{ once: true }}
             className="text-white"
           >
-            <h2 className="font-serif italic text-3xl md:text-5xl mb-6">Ready to experience Murk Estate?</h2>
+            <h2 className="font-serif italic text-3xl md:text-5xl mb-6">Ready to experience Murk Nature Resort?</h2>
             <a 
               href="/reserve"
               className="inline-block px-10 py-4 bg-white text-navy text-sm tracking-widest uppercase hover:bg-cream transition-colors"
@@ -194,6 +251,8 @@ export default function ExperiencePage() {
           </motion.div>
         </div>
       </section>
+
+      <MediaLightbox items={foodClips} index={openClip} onIndexChange={setOpenClip} />
 
       <Footer />
     </main>

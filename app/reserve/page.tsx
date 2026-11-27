@@ -25,7 +25,7 @@ export default function ReservePage() {
 
       {/* Hero */}
       <section className="relative h-[50vh] overflow-hidden">
-        <Image src={images.hero} alt="Murk Estate at night" fill priority className="object-cover" />
+        <Image src={images.hero} alt="Murk Nature Resort at night" fill priority className="object-cover" />
         <div className="absolute inset-0 bg-black/50" />
         <div className="absolute inset-0 flex items-center justify-center text-center px-6">
           <motion.div
@@ -53,8 +53,9 @@ export default function ReservePage() {
             <h2 className="font-serif text-3xl md:text-4xl mb-4">Check the calendar</h2>
             <p className="text-muted-foreground max-w-2xl leading-relaxed">
               Pick your nights, tell us who is coming and how you plan to get up the mountain, then
-              settle by bank transfer. We check every receipt by hand, so a booking becomes firm once
-              we have confirmed it — usually within a day.
+              pay the {formatMoney(RATES.advance)} advance by bank transfer — the rest is paid on
+              arrival. We check every receipt by hand, so a booking becomes firm once we have
+              confirmed it — usually within a day.
             </p>
           </motion.div>
 
@@ -76,7 +77,7 @@ export default function ReservePage() {
           <div className="grid md:grid-cols-3 gap-8 text-center">
             <div>
               <p className="text-sm tracking-widest uppercase text-muted-foreground mb-2">
-                Starting from
+                Package price
               </p>
               <p className="font-serif text-3xl">
                 {formatMoney(RATES.perNight)}
@@ -87,10 +88,10 @@ export default function ReservePage() {
             </div>
             <div>
               <p className="text-sm tracking-widest uppercase text-muted-foreground mb-2">
-                Minimum stay
+                Advance to confirm
               </p>
-              <p className="font-serif text-3xl">{plural(STAY.minNights, "night")}</p>
-              <p className="text-sm text-muted-foreground">during regular season</p>
+              <p className="font-serif text-3xl">{formatMoney(RATES.advance)}</p>
+              <p className="text-sm text-muted-foreground">balance paid on arrival</p>
             </div>
             <div>
               <p className="text-sm tracking-widest uppercase text-muted-foreground mb-2">
@@ -102,9 +103,13 @@ export default function ReservePage() {
           </div>
 
           <p className="text-center text-sm text-muted-foreground mt-10 max-w-2xl mx-auto">
-            Extra guests are {formatMoney(RATES.extraGuestPerNight)} per person per night. Our 4x4
-            transfer from the main road is {formatMoney(RATES.transferPerVehicle)} per vehicle, up to{" "}
-            {plural(RATES.transferSeatsPerVehicle, "guest")}. Full details in our{" "}
+            {RATES.extraGuestPerNight > 0 &&
+              `Beyond ${plural(RATES.includedGuests, "guest")}, each extra guest is ${formatMoney(RATES.extraGuestPerNight)} per night. `}
+            Food is not included — bring your own
+            and use our fully equipped kitchen. 4WD transport is not included in the package: our
+            transfer is {formatMoney(RATES.transferPerVehicle)} per vehicle, up to{" "}
+            {plural(RATES.transferSeatsPerVehicle, "guest")}. The advance is non-refundable for
+            cancellations made less than 7 days before arrival. Full details in our{" "}
             <Link href="/terms" className="underline hover:text-foreground">
               terms and conditions
             </Link>
@@ -139,7 +144,7 @@ export default function ReservePage() {
               <div>
                 <h3 className="font-serif text-lg mb-2">Phone</h3>
                 <a
-                  href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}
+                  href={`tel:+${CONTACT.whatsapp}`}
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {CONTACT.phone}

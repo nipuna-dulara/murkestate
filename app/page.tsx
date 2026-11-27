@@ -3,9 +3,14 @@
 import { motion } from "framer-motion"
 import Image from "next/image"
 import Link from "next/link"
+import { Compass, Flame, Heart, Users } from "lucide-react"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { VideoCarousel } from "@/components/video-carousel"
+import { SettingsProvider, useRates } from "@/components/settings-provider"
+import { CONTACT, formatMoney } from "@/lib/booking-config"
+import { plural } from "@/lib/bookings"
+import { DORMITORY, GROUNDS, GARDEN_ROOM, MOUNTAIN_VIEW_ROOM, SHARED_SPACES } from "@/lib/media"
 
 const images = {
   hero: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/IMG_1196_SnapseedCopy-C7v278byqMRwJ3pXvIDEwqJ25sH9d9.jpg",
@@ -13,6 +18,47 @@ const images = {
   sunset: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/IMG_0770-8tzaMiTXBWhiOW7Xg6YndsosFa9b4N.jpg",
   bbq: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/IMG_7058-EIMmCbIwriLVLH8vMQ76qN966vyCgS.jpg",
   tea: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/IMG_0656.MOV-9aXo2n7l8qjLh3sH8Zt9mN7r0uQpXo.jpg",
+}
+
+/** A taste of the gallery, drifting past. */
+const strip = [
+  MOUNTAIN_VIEW_ROOM.items[0],
+  SHARED_SPACES.items[1],
+  DORMITORY.items[1],
+  GARDEN_ROOM.items[1],
+  SHARED_SPACES.items[0],
+  GROUNDS.items[1],
+  MOUNTAIN_VIEW_ROOM.items[2],
+  DORMITORY.items[0],
+  SHARED_SPACES.items[2],
+  GARDEN_ROOM.items[0],
+]
+
+const perfectFor = [
+  { icon: Heart, title: "Families", desc: "Room for everyone, and the whole place to yourselves" },
+  { icon: Users, title: "Groups of friends", desc: "Two bedrooms, a dormitory, a BBQ and a campfire" },
+  { icon: Flame, title: "Nature & camping lovers", desc: "Birdsong, fresh air and nights around the fire" },
+  { icon: Compass, title: "Privacy & adventure", desc: "A secluded bungalow at the end of a mountain trail" },
+]
+
+const comeExperience = [
+  "Breathe in the fresh mountain air.",
+  "Enjoy a refreshing dip in the natural spring-water pool.",
+  "Take in the breathtaking mountain views.",
+  "Listen to the birds and enjoy the tranquillity of nature.",
+  "Gather around the campfire and create unforgettable memories.",
+]
+
+/** Live from the rate card, so the home page never quotes a stale price. */
+function PackagePrice() {
+  const rates = useRates()
+  return (
+    <div className="inline-block border-y border-navy/20 px-8 py-6 mb-10">
+      <p className="text-xs tracking-[0.3em] uppercase text-navy/50 mb-2">Special package price</p>
+      <p className="font-serif text-4xl md:text-5xl text-navy">{formatMoney(rates.perNight)}</p>
+      <p className="text-navy/70 mt-1">per night, for up to {plural(rates.includedGuests, "guest")}</p>
+    </div>
+  )
 }
 
 const heroSlides = [
@@ -34,15 +80,21 @@ export default function Home() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="text-left absolute bottom-24 left-6 md:left-12 lg:left-20"
+          transition={{ duration: 1, delay: 0.3 }}
+          className="absolute inset-0 flex flex-col items-center justify-center px-6 pt-16 [text-shadow:0_2px_16px_rgba(0,0,0,0.45)]"
         >
-          <p className="text-sm tracking-widest uppercase mb-2 opacity-80">
-            Plan Your Escape
-          </p>
-          <p className="text-sm md:text-base max-w-xs opacity-90">
-            Discover the highlands in bloom
-          </p>
+          <img
+            src="/brand/murk-logo.webp"
+            alt="Murk"
+            width={392}
+            height={480}
+            className="w-32 md:w-44 h-auto mb-6 drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]"
+          />
+          <p className="text-xs md:text-sm tracking-[0.35em] uppercase mb-3 opacity-90">Murk Nature Resort</p>
+          <h1 className="font-serif italic text-3xl md:text-5xl lg:text-6xl text-balance">
+            Your private mountain-top escape
+          </h1>
+          <p className="mt-4 text-sm md:text-base opacity-90">About 2 hours from Colombo</p>
         </motion.div>
       </VideoCarousel>
 
@@ -52,7 +104,7 @@ export default function Home() {
         <div className="lg:w-1/2 h-[50vh] lg:h-auto relative">
           <Image
             src={images.hero}
-            alt="Murk Estate villa at night with reflection"
+            alt="Murk Nature Resort bungalow at night, reflected in the pond"
             fill
             className="object-cover"
           />
@@ -76,7 +128,8 @@ export default function Home() {
               Wild within reach
             </h2>
             <p className="text-base md:text-lg leading-relaxed mb-8 opacity-90">
-              In the highlands of Sri Lanka, far from your everyday, Murk Estate is closer than you think.
+              Located approximately 2 hours&apos; drive from Colombo, Murk Nature Resort is the perfect
+              destination for a relaxing escape from city life.
             </p>
             <Link 
               href="/accommodation#getting-here"
@@ -88,7 +141,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Cream Section - All-Inclusive */}
+      {/* Cream Section - Your private getaway */}
       <section className="bg-cream py-20 md:py-32 px-6 text-center">
         <motion.div 
           className="max-w-2xl mx-auto"
@@ -98,17 +151,31 @@ export default function Home() {
           transition={{ duration: 0.8 }}
         >
           <h2 className="font-serif italic text-navy text-3xl md:text-4xl lg:text-5xl mb-6">
-            All-Inclusive Hospitality
+            Your private getaway
           </h2>
-          <p className="text-navy/70 text-base md:text-lg leading-relaxed mb-8">
-            Panoramic mountain views await in our heritage rooms, which include full-board services and curated experiences that connect you to the land.
+          <p className="text-navy/70 text-base md:text-lg leading-relaxed mb-10">
+            Escape the crowds and enjoy a peaceful getaway surrounded by breathtaking mountain views,
+            fresh air, lush greenery and the beautiful sounds of nature. Two bedrooms with attached
+            bathrooms, a dormitory, a natural spring-water pool, a fully equipped kitchen, BBQ and a
+            campfire — a secluded bungalow that is yours alone.
           </p>
-          <Link 
-            href="/accommodation"
-            className="inline-block px-6 py-3 border border-navy text-navy hover:bg-navy hover:text-white transition-all text-sm tracking-wide"
-          >
-            See rates & inclusions
-          </Link>
+          <SettingsProvider>
+            <PackagePrice />
+          </SettingsProvider>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Link
+              href="/accommodation"
+              className="inline-block px-6 py-3 border border-navy text-navy hover:bg-navy hover:text-white transition-all text-sm tracking-wide"
+            >
+              See what&apos;s included
+            </Link>
+            <Link
+              href="/reserve"
+              className="inline-block px-6 py-3 bg-navy text-white hover:bg-navy/90 transition-colors text-sm tracking-wide"
+            >
+              Check availability
+            </Link>
+          </div>
         </motion.div>
       </section>
 
@@ -132,7 +199,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Nature & Culture Section */}
+      {/* Come experience nature */}
       <section className="bg-cream-dark py-20 md:py-32 px-6 text-center">
         <motion.div 
           className="max-w-2xl mx-auto"
@@ -142,37 +209,79 @@ export default function Home() {
           transition={{ duration: 0.8 }}
         >
           <h2 className="font-serif italic text-navy text-3xl md:text-4xl lg:text-5xl mb-6">
-            Where nature and culture meet
+            Come experience nature
           </h2>
-          <p className="text-navy/70 text-base md:text-lg leading-relaxed mb-8">
-            Blending modern comforts with Sri Lankan traditions, every moment tells a story of the farmers, foragers, and artisans who share their heritage with us.
-          </p>
+          <ul className="font-serif italic text-navy/75 text-lg md:text-xl leading-relaxed space-y-2 mb-10">
+            {comeExperience.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
           <Link 
             href="/experience"
             className="inline-block px-6 py-3 border border-navy text-navy hover:bg-navy hover:text-white transition-all text-sm tracking-wide"
           >
-            Discover Food & Drink
+            Explore experiences
           </Link>
         </motion.div>
       </section>
 
       {/* Horizontal Scrolling Gallery */}
       <section className="py-4 overflow-hidden">
-        <div className="flex gap-4 animate-scroll">
-          {[images.hero, images.pool, images.sunset, images.bbq, images.hero].map((src, i) => (
-            <div key={i} className="relative w-72 h-48 flex-shrink-0">
-              <Image
-                src={src}
-                alt=""
-                fill
-                className="object-cover"
+        {/* The set is drawn twice and slid by half, so the loop has no seam */}
+        <Link href="/gallery" aria-label="Open the gallery" className="flex w-max animate-scroll [animation-duration:70s]">
+          {[...strip, ...strip].map((item, i) => (
+            <div
+              key={i}
+              className="relative h-56 md:h-72 shrink-0 pr-4"
+              style={{ aspectRatio: `${item.width} / ${item.height}` }}
+            >
+              <img
+                src={item.thumb}
+                alt={i < strip.length ? item.alt : ""}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover"
               />
             </div>
           ))}
+        </Link>
+      </section>
+
+      {/* Perfect for */}
+      <section className="bg-cream py-20 md:py-28 px-6">
+        <div className="max-w-6xl mx-auto">
+          <motion.div
+            className="text-center mb-14"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+          >
+            <p className="text-sm tracking-widest uppercase mb-4 text-navy/50">Perfect for</p>
+            <h2 className="font-serif italic text-navy text-3xl md:text-4xl lg:text-5xl">
+              Whoever you bring along
+            </h2>
+          </motion.div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-navy/10 border border-navy/10">
+            {perfectFor.map(({ icon: Icon, title, desc }, index) => (
+              <motion.div
+                key={title}
+                className="bg-cream p-8 text-center"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: index * 0.08 }}
+              >
+                <Icon className="w-6 h-6 mx-auto mb-5 text-navy/70" strokeWidth={1.5} />
+                <h3 className="font-serif italic text-xl text-navy mb-2">{title}</h3>
+                <p className="text-sm text-navy/60 leading-relaxed">{desc}</p>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* A Day at Murk Estate - Storytelling */}
+      {/* A Day at Murk Nature Resort - Storytelling */}
       <section className="bg-navy text-white py-20 md:py-32 px-6">
         <div className="max-w-6xl mx-auto">
           <motion.div 
@@ -184,7 +293,7 @@ export default function Home() {
           >
             <p className="text-sm tracking-widest uppercase mb-4 opacity-70">The Rhythm of the Day</p>
             <h2 className="font-serif italic text-3xl md:text-4xl lg:text-5xl">
-              A Day at the Estate
+              A Day at the Resort
             </h2>
           </motion.div>
 
@@ -193,22 +302,22 @@ export default function Home() {
               {
                 time: "Dawn",
                 title: "Morning Mist",
-                description: "Wake to birdsong and misty mountain views. Fresh Ceylon tea awaits on your verandah."
+                description: "Wake to birdsong and misty mountain views, and enjoy your morning coffee overlooking the mountains."
               },
               {
                 time: "Morning",
                 title: "Explore",
-                description: "Wander through spice gardens or take a guided nature walk through the surrounding forest."
+                description: "Set out on a nature walk through lush greenery, with birds calling all around."
               },
               {
                 time: "Afternoon",
                 title: "Refresh",
-                description: "Cool off in our natural spring pool with endless views of the highland valleys."
+                description: "Take a refreshing dip in the natural spring-water pool, with endless views of the valleys."
               },
               {
                 time: "Evening",
                 title: "Gather",
-                description: "Watch the sunset paint the mountains gold while local cuisine sizzles on the open fire."
+                description: "Watch the sunset paint the mountains gold, fire up the BBQ and gather around the campfire."
               }
             ].map((item, index) => (
               <motion.div 
@@ -247,7 +356,7 @@ export default function Home() {
       <section className="relative h-[70vh]">
         <Image
           src={images.sunset}
-          alt="Sunset over the mountains at Murk Estate"
+          alt="Sunset over the mountains at Murk Nature Resort"
           fill
           className="object-cover"
         />
@@ -266,6 +375,12 @@ export default function Home() {
           >
             Reserve Your Stay
           </Link>
+          <p className="mt-4 text-sm opacity-90">
+            Reservations &amp; inquiries:{" "}
+            <a href={`tel:+${CONTACT.whatsapp}`} className="underline underline-offset-4">
+              {CONTACT.phone}
+            </a>
+          </p>
         </motion.div>
       </section>
 

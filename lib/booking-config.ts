@@ -13,13 +13,18 @@
 export const CURRENCY = "LKR"
 
 export const RATES = {
-  /** Per night, for the whole site (not per guest). */
+  /** Per night, for the whole site (not per guest): the package price. */
   perNight: 25_000,
   /** Charged once per booking. Set to 0 to disable. */
   cleaningFee: 0,
   /** Each guest beyond `includedGuests` adds this per night. */
   extraGuestPerNight: 5_000,
-  includedGuests: 2,
+  includedGuests: 8,
+  /**
+   * Transferred to confirm a booking; the rest is paid on arrival. Capped at
+   * the booking total. Not part of the quote, so firestore.rules ignore it.
+   */
+  advance: 8_000,
   /** Return 4x4 transfer from the main road, per vehicle (max 4 guests). */
   transferPerVehicle: 7_500,
   transferSeatsPerVehicle: 4,
@@ -36,7 +41,8 @@ export function formatMoney(amount: number): string {
 export const STAY = {
   minNights: 1,
   maxNights: 14,
-  // 1 king + 1 queen + a 6-bed dormitory.
+  // 1 king + 1 queen + a 6-bed dormitory. The package covers 8; 9 and 10 pay
+  // the extra-guest rate.
   maxGuests: 10,
   /** Guests cannot book a check-in closer than this many days away. */
   leadTimeDays: 1,
@@ -51,20 +57,22 @@ export const STAY = {
  */
 export const HOLD_HOURS = 72
 
-/** Shown on the payment step. Replace with the estate's real account. */
+/** Shown on the payment step. */
 export const BANK_DETAILS = {
-  bankName: "Bank of Ceylon",
-  branch: "Dehiowita",
-  accountName: "Murk Estate (Pvt) Ltd",
-  accountNumber: "0000 0000 0000",
-  swift: "BCEYLKLX",
+  bankName: "Hatton National Bank (HNB)",
+  branch: "Pitigala",
+  accountName: "Nuwk Perera",
+  accountNumber: "187020103248",
+  swift: "HBLILKLX",
   reference: "Use your booking reference as the payment reference.",
 }
 
 export const CONTACT = {
   email: "nipunadulara@gmail.com",
-  phone: "+94 71 872 6587",
-  whatsapp: "94718726587",
+  /** Reservations & inquiries. */
+  phone: "076 655 2292",
+  /** The same number in international form, for wa.me and tel: links. */
+  whatsapp: "94766552292",
   instagram: "https://www.instagram.com/murk_estate/",
   instagramHandle: "@murk_estate",
 }

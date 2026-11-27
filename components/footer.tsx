@@ -8,11 +8,12 @@ export function Footer() {
       <div className="max-w-6xl mx-auto">
         <div className="grid md:grid-cols-4 gap-12 mb-12">
           <div className="md:col-span-1">
-            <Link href="/" className="font-serif italic text-2xl">
-              murk estate
+            <Link href="/" aria-label="Murk Nature Resort — home" className="inline-block">
+              <img src="/brand/murk-logo.webp" alt="Murk" width={392} height={480} className="w-28 h-auto" />
             </Link>
-            <p className="text-sm text-white/70 leading-relaxed mt-4">
-              A sanctuary in the Sri Lankan highlands, where nature, heritage, and tranquility converge.
+            <p className="font-serif italic text-lg mt-4">Murk Nature Resort</p>
+            <p className="text-sm text-white/70 leading-relaxed mt-1">
+              A peaceful escape into nature.
             </p>
           </div>
           <div>
@@ -26,11 +27,11 @@ export function Footer() {
             </div>
           </div>
           <div>
-            <h4 className="text-sm tracking-widest uppercase mb-4 text-white/50">Contact</h4>
+            <h4 className="text-sm tracking-widest uppercase mb-4 text-white/50">Reservations</h4>
             <div className="text-sm text-white/80 space-y-2">
               <p>
-                <a href={`mailto:${CONTACT.email}`} className="hover:text-white transition-colors">
-                  {CONTACT.email}
+                <a href={`tel:+${CONTACT.whatsapp}`} className="font-serif text-lg text-white hover:opacity-80 transition-opacity">
+                  {CONTACT.phone}
                 </a>
               </p>
               <p>
@@ -40,10 +41,15 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors"
                 >
-                  {CONTACT.phone}
+                  WhatsApp us
                 </a>
               </p>
-              <p className="pt-2">Dehiowita<br />Sri Lanka</p>
+              <p>
+                <a href={`mailto:${CONTACT.email}`} className="hover:text-white transition-colors">
+                  {CONTACT.email}
+                </a>
+              </p>
+              <p className="pt-2">Dehiowita, Sri Lanka<br />About 2 hours from Colombo</p>
             </div>
           </div>
           <div>
@@ -61,7 +67,7 @@ export function Footer() {
           </div>
         </div>
         <div className="pt-8 border-t border-white/20 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-white/50">
-          <p>&copy; {new Date().getFullYear()} Murk Estate. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Murk Nature Resort. All rights reserved.</p>
           <div className="flex gap-6">
             <Link href="/terms#privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-white transition-colors">Terms &amp; Conditions</Link>

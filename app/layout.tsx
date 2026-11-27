@@ -10,25 +10,12 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  title: 'Murk Estate | A Sanctuary in the Sri Lankan Highlands',
-  description: 'Experience authentic Sri Lankan hospitality at Murk Estate. A colonial-era retreat nestled in the hills of Dehiowita, where nature, culture, and tranquility converge.',
+  title: 'Murk Nature Resort | Your Private Mountain-Top Escape',
+  description: 'A secluded private bungalow on a mountain top, about 2 hours from Colombo. Two bedrooms and a dormitory, a natural spring-water pool, a fully equipped kitchen, BBQ and campfire. LKR 25,000 for up to 8 guests.',
   generator: 'v0.app',
   icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
+    icon: '/brand/icon-32.png',
+    apple: '/brand/apple-icon.png',
   },
 }
 

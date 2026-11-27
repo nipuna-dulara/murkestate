@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { motion } from "framer-motion"
 import Image from "next/image"
 import Link from "next/link"
@@ -7,47 +8,49 @@ import { Check, Mountain } from "lucide-react"
 
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
-import { useRates } from "@/components/settings-provider"
-import { STAY, formatMoney } from "@/lib/booking-config"
+import { MediaTile } from "@/components/media-tile"
+import { MediaLightbox } from "@/components/media-lightbox"
+import { useSettings } from "@/components/settings-provider"
+import { CONTACT, STAY, formatMoney } from "@/lib/booking-config"
 import { plural } from "@/lib/bookings"
+import { DORMITORY, GARDEN_ROOM, MOUNTAIN_VIEW_ROOM, ROAD, type MediaItem } from "@/lib/media"
 
 const images = {
   hero: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/IMG_1196_SnapseedCopy-C7v278byqMRwJ3pXvIDEwqJ25sH9d9.jpg",
-  pool: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/IMG_9917%202.JPG-SuFTBvzuFQLm1tx94LnMt0vJPQMhdI.jpeg",
-  sunset: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/IMG_0770-8tzaMiTXBWhiOW7Xg6YndsosFa9b4N.jpg",
-  mountainView: "/photos/mountain-view-dawn.jpg",
   bonfire: "/photos/bonfire.jpg",
 }
 
 const inclusions = [
-  "Breakfast made with local and seasonal ingredients",
-  "Ceylon tea and coffee through the day",
-  "Evening bonfire and BBQ",
-  "Hot water in every bathroom",
-  "Access to the gardens and the grounds",
-  "Solar power, with the quiet that comes with it",
-  "Help planning walks and local trips",
-  "Housekeeping during your stay",
+  "2 bedrooms with attached bathrooms",
+  "1 dormitory with a shared bathroom",
+  "Natural swimming pool with fresh spring water",
+  "Fully equipped kitchen",
+  "Gas and cooking facilities",
+  "Chef available upon request",
+  "BBQ facilities",
+  "Camping experience with a campfire",
+  "Spectacular panoramic mountain views",
+  "A secluded private bungalow surrounded by nature",
 ]
 
 const rooms = [
   {
     name: "The Mountain View Room",
-    image: images.mountainView,
+    media: MOUNTAIN_VIEW_ROOM.items,
     description:
       "Wake to the hills coming out of the mist. Tall shuttered windows open onto the valley, and on a clear morning the light arrives pink before the sun does.",
     features: ["King size bed", "Attached bathroom", "Mountain and valley views", "Sleeps 2"],
   },
   {
     name: "The Garden Room",
-    image: images.pool,
+    media: GARDEN_ROOM.items,
     description:
-      "A quieter corner of the estate, opening straight onto the garden. Soft light, birdsong from first thing, and a few steps to the pool and the fire pit.",
+      "A quieter corner of the bungalow, opening straight onto the garden. Soft light, birdsong from first thing, and a few steps to the pool and the fire pit.",
     features: ["Queen size bed", "Attached bathroom", "Direct garden access", "Sleeps 2"],
   },
   {
     name: "The Dormitory",
-    image: images.sunset,
+    media: DORMITORY.items,
     description:
       "Built for groups travelling together — friends, families, climbers heading up early. Simple, comfortable and companionable, with the same view everyone else gets.",
     features: ["Sleeps up to 6", "Shared bathroom", "Best for groups", "Bring your own quiet"],
@@ -55,7 +58,9 @@ const rooms = [
 ]
 
 export default function AccommodationPage() {
-  const rates = useRates()
+  const { rates, bank } = useSettings().settings
+  const [viewer, setViewer] = useState<{ items: MediaItem[]; index: number } | null>(null)
+  const view = (items: MediaItem[], index: number) => setViewer({ items, index })
 
   return (
     <main className="bg-cream text-navy">
@@ -63,7 +68,7 @@ export default function AccommodationPage() {
 
       {/* Hero */}
       <section className="relative h-[70vh] overflow-hidden">
-        <Image src={images.hero} alt="Murk Estate at night" fill priority className="object-cover" />
+        <Image src={images.hero} alt="Murk Nature Resort at night" fill priority className="object-cover" />
         <div className="absolute inset-0 bg-black/40" />
         <div className="absolute inset-0 flex items-center justify-center text-center px-6">
           <motion.div
@@ -89,12 +94,12 @@ export default function AccommodationPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            Murk Estate sits high on a ridge above Dehiowita, reached by a mountain track and not
-            much else. There are three places to sleep — a king room facing the mountains, a queen
-            room opening onto the garden, and a dormitory for groups — taking eight to ten guests
-            in all. Every room has a real bed, proper linen and hot water. What it does not have is
-            a lobby, a lift or a concierge. This is an outstanding luxury glamping experience, not a
-            hotel: the comfort is real, and so is the mountain it is built on.
+            Murk Nature Resort is a secluded private bungalow on a mountain top, about two hours'
+            drive from Colombo. There are three places to sleep — two bedrooms with attached
+            bathrooms, one facing the mountains and one opening onto the garden, and a dormitory
+            with a shared bathroom for groups. The package covers up to eight guests. What it does
+            not have is a lobby, a restaurant or a concierge: you bring your own food, cook it in a
+            fully equipped kitchen, and have the whole place to yourselves.
           </motion.p>
         </div>
       </section>
@@ -131,8 +136,32 @@ export default function AccommodationPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
               >
-                <div className={`relative aspect-[4/3] ${index % 2 === 1 ? "md:order-2" : ""}`}>
-                  <Image src={room.image} alt={room.name} fill className="object-cover" />
+                <div className={index % 2 === 1 ? "md:order-2" : ""}>
+                  {/* One large photo and two small; the rest open in the viewer */}
+                  <div className="grid grid-cols-3 grid-rows-2 gap-2 aspect-[4/3]">
+                    <MediaTile
+                      item={room.media[0]}
+                      fill
+                      className="col-span-2 row-span-2"
+                      onOpen={() => view(room.media, 0)}
+                    />
+                    <MediaTile item={room.media[1]} fill onOpen={() => view(room.media, 1)} />
+                    <div className="relative">
+                      <MediaTile item={room.media[2]} fill onOpen={() => view(room.media, 2)} />
+                      {room.media.length > 3 && (
+                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-navy/45 font-serif text-2xl italic text-white">
+                          +{room.media.length - 3}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => view(room.media, 0)}
+                    className="mt-4 text-xs tracking-widest uppercase text-navy/60 border-b border-navy/30 pb-1 hover:text-navy hover:border-navy transition-colors"
+                  >
+                    Look around — {plural(room.media.filter((item) => item.kind === "image").length, "photo")}
+                    {room.media.some((item) => item.kind === "video") && " & a film"}
+                  </button>
                 </div>
                 <div className={index % 2 === 1 ? "md:order-1" : ""}>
                   <h3 className="font-serif italic text-2xl md:text-3xl mb-4 text-navy">
@@ -159,7 +188,7 @@ export default function AccommodationPage() {
         id="getting-here"
         className="scroll-mt-20 py-24 md:py-32 px-6 md:px-12 lg:px-20 bg-navy text-white"
       >
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.25fr] gap-12 lg:gap-16 items-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -171,15 +200,19 @@ export default function AccommodationPage() {
               The road is the first part
             </h2>
             <p className="text-white/70 leading-relaxed mb-4">
-              This is the track up to the estate, filmed on the way. In the wet the stream runs
-              across the rock and the last stretch turns to running water. A car, a van or a tuk-tuk
-              will not make it, and we cannot tow one that tries.
+              An adventurous journey through scenic mountain trails — filmed on the way up. In the
+              wet the stream runs across the rock and the last stretch turns to running water. A
+              car, a van or a tuk-tuk will not make it, and we cannot tow one that tries.
+            </p>
+            <p className="text-white/70 leading-relaxed mb-4">
+              Separate vehicle parking is available about 1 km from the resort. From there, walk up
+              in daylight, come all the way in a genuine high-clearance 4x4, or book our 4x4
+              transfer at {formatMoney(rates.transferPerVehicle)} per vehicle for up to{" "}
+              {plural(rates.transferSeatsPerVehicle, "guest")}.
             </p>
             <p className="text-white/70 leading-relaxed mb-8">
-              Come in a genuine high-clearance 4x4, walk up from the bottom in daylight, or book our
-              transfer at {formatMoney(rates.transferPerVehicle)} per vehicle for up to{" "}
-              {plural(rates.transferSeatsPerVehicle, "guest")}. Decide before you book, not at the
-              turn-off.
+              4WD transport is not included in the package price and must be arranged separately —
+              decide before you book, not at the turn-off.
             </p>
             <Link
               href="/terms#access"
@@ -190,26 +223,23 @@ export default function AccommodationPage() {
           </motion.div>
 
           <motion.div
-            className="relative mx-auto w-full max-w-sm"
-            initial={{ opacity: 0, scale: 0.96 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+            className="-mx-6 md:-mx-12 lg:mx-0"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            {/* preload="none" so the clip costs nothing until it is asked for */}
-            <video
-              className="w-full aspect-[9/16] object-cover bg-black"
-              controls
-              playsInline
-              preload="none"
-              poster="/videos/mountain-road-poster.jpg"
-            >
-              <source src="/videos/mountain-road.mp4" type="video/mp4" />
-              Your browser cannot play this video. It shows the mountain track up to the estate,
-              with a stream running over the rock.
-            </video>
-            <p className="text-xs text-white/50 mt-3 text-center">
-              The access track after rain — Murk Estate, Dehiowita
-            </p>
+            {/* Swipe sideways on phones; a staggered row of three on desktop */}
+            <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-6 md:px-12 lg:px-0 pb-2 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {ROAD.items.map((clip, i) => (
+                <figure
+                  key={clip.src}
+                  className={`w-[62%] sm:w-[40%] shrink-0 snap-center lg:w-auto ${i === 1 ? "lg:translate-y-10" : ""}`}
+                >
+                  <MediaTile item={clip} onOpen={() => view(ROAD.items, i)} />
+                  <figcaption className="text-xs text-white/50 mt-3">{clip.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
           </motion.div>
         </div>
       </section>
@@ -225,7 +255,7 @@ export default function AccommodationPage() {
           >
             <Image
               src={images.bonfire}
-              alt="The evening bonfire at Murk Estate"
+              alt="The evening campfire at Murk Nature Resort"
               fill
               className="object-cover"
             />
@@ -247,7 +277,7 @@ export default function AccommodationPage() {
               viewport={{ once: true }}
               transition={{ delay: 0.1 }}
             >
-              {"Everything you need, nothing you don't"}
+              Your private getaway includes
             </motion.h2>
 
             <motion.div
@@ -264,51 +294,136 @@ export default function AccommodationPage() {
                 </div>
               ))}
             </motion.div>
+
+            <motion.p
+              className="mt-10 pl-4 border-l-2 border-navy/30 text-navy/70 leading-relaxed"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+            >
+              <span className="font-medium text-navy">Food is not included.</span> Bring your own and
+              cook in the kitchen, fire up the BBQ with your group, or ask us to arrange a chef.
+            </motion.p>
           </div>
         </div>
       </section>
 
-      {/* Rates */}
+      {/* Rates, and how to secure the dates */}
       <section className="py-24 md:py-32 px-6 md:px-12 lg:px-20">
-        <div className="max-w-4xl mx-auto text-center">
+        <div className="max-w-6xl mx-auto">
           <motion.div
+            className="text-center max-w-3xl mx-auto mb-14"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
             <p className="text-sm tracking-[0.3em] uppercase text-navy/50 mb-6">Rates</p>
             <h2 className="font-serif italic text-3xl md:text-5xl mb-6 text-navy">
-              Take the whole estate
+              The whole place, just for you
             </h2>
-            <p className="text-lg text-navy/70 mb-8">
-              Murk Estate is booked exclusively — one party at a time, so the ridge is yours for as
-              long as you stay.
+            <p className="text-lg text-navy/70">
+              Murk Nature Resort is booked exclusively — one party at a time, so the mountain top is
+              yours for as long as you stay.
             </p>
-
-            <div className="bg-white border border-navy/10 p-8 md:p-12 mb-8">
-              <p className="text-sm tracking-widest uppercase text-navy/50 mb-2">From</p>
-              <p className="font-serif text-4xl md:text-5xl mb-2 text-navy">
-                {formatMoney(rates.perNight)}
-              </p>
-              <p className="text-navy/70">
-                per night, for up to {plural(rates.includedGuests, "guest")}
-              </p>
-              <p className="text-sm text-navy/50 mt-4">
-                {formatMoney(rates.extraGuestPerNight)} per extra guest per night. Sleeps up to{" "}
-                {STAY.maxGuests} across the three rooms. Minimum{" "}
-                {plural(STAY.minNights, "night")}.
-              </p>
-            </div>
-
-            <Link
-              href="/reserve"
-              className="inline-block px-12 py-4 bg-navy text-white text-sm tracking-widest uppercase hover:bg-navy/90 transition-colors"
-            >
-              Check Availability
-            </Link>
           </motion.div>
+
+          <div className="grid lg:grid-cols-2 gap-6 md:gap-8 items-stretch">
+            <motion.div
+              className="bg-navy text-white p-8 md:p-12 flex flex-col justify-center text-center"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <p className="text-sm tracking-[0.3em] uppercase text-white/60 mb-4">Special package price</p>
+              <p className="font-serif text-5xl md:text-6xl mb-3">{formatMoney(rates.perNight)}</p>
+              <p className="text-white/80 text-lg">per night, for up to {plural(rates.includedGuests, "guest")}</p>
+              <p className="text-sm text-white/55 mt-6 leading-relaxed">
+                {rates.extraGuestPerNight > 0
+                  ? `${formatMoney(rates.extraGuestPerNight)} per extra guest per night, up to ${STAY.maxGuests} in all.`
+                  : `Sleeps up to ${STAY.maxGuests} in all.`}{" "}
+                Food and 4WD transport are not included.
+              </p>
+              <div>
+                <Link
+                  href="/reserve"
+                  className="inline-block mt-8 px-10 py-4 bg-white text-navy text-sm tracking-widest uppercase hover:bg-cream transition-colors"
+                >
+                  Check availability
+                </Link>
+              </div>
+            </motion.div>
+
+            <motion.div
+              className="bg-white border border-navy/10 p-8 md:p-12"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
+              <h3 className="font-serif italic text-2xl md:text-3xl text-navy mb-6">Reservation &amp; payment</h3>
+              <ul className="space-y-3 text-navy/80 mb-8">
+                <li className="flex items-start gap-3">
+                  <Check className="w-5 h-5 text-navy shrink-0 mt-0.5" />
+                  <span>
+                    An advance of <strong className="font-medium text-navy">{formatMoney(rates.advance)}</strong>{" "}
+                    confirms your reservation. The balance is paid on arrival.
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="w-5 h-5 text-navy shrink-0 mt-0.5" />
+                  <span>
+                    The advance is non-refundable for cancellations made less than 7 days before
+                    your arrival date.
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="w-5 h-5 text-navy shrink-0 mt-0.5" />
+                  <span>Please share your payment slip once the advance has been made.</span>
+                </li>
+              </ul>
+
+              <p className="text-xs tracking-[0.25em] uppercase text-navy/50 mb-3">Bank details for the advance</p>
+              <dl className="divide-y divide-navy/10 border-y border-navy/10 text-sm">
+                {[
+                  ["Bank", bank.bankName],
+                  ["Branch", bank.branch],
+                  ["Account name", bank.accountName],
+                  ["Account number", bank.accountNumber],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex justify-between gap-4 py-2.5">
+                    <dt className="text-navy/55">{label}</dt>
+                    <dd className="font-medium text-navy text-right">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <p className="text-sm text-navy/70 mt-6 leading-relaxed">
+                Reservations &amp; inquiries:{" "}
+                <a href={`tel:+${CONTACT.whatsapp}`} className="font-medium text-navy underline underline-offset-4">
+                  {CONTACT.phone}
+                </a>{" "}
+                — call, or send your slip on{" "}
+                <a
+                  href={`https://wa.me/${CONTACT.whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-navy underline underline-offset-4"
+                >
+                  WhatsApp
+                </a>
+                .
+              </p>
+            </motion.div>
+          </div>
         </div>
       </section>
+
+      <MediaLightbox
+        items={viewer?.items ?? []}
+        index={viewer?.index ?? null}
+        onIndexChange={(index) => setViewer(index === null || !viewer ? null : { ...viewer, index })}
+      />
 
       <Footer />
     </main>

@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Building2, Check, Clock, Copy, Receipt, X } from "lucide-react"
 
 import { ReceiptUpload } from "@/components/booking/receipt-upload"
-import { useSettings } from "@/components/settings-provider"
+import { useRates, useSettings } from "@/components/settings-provider"
 import { CONTACT, HOLD_HOURS, formatMoney } from "@/lib/booking-config"
 import {
   type Booking,
@@ -13,6 +13,7 @@ import {
   TRANSPORT_LABELS,
   formatDate,
   plural,
+  splitPayment,
 } from "@/lib/bookings"
 
 /**
@@ -23,6 +24,7 @@ export function BookingDetail({ booking }: { booking: Booking }) {
   const awaitingPayment = booking.status === "pending_payment"
   const underReview = booking.status === "under_review"
   const closed = booking.status === "rejected" || booking.status === "cancelled"
+  const { advance, balance } = splitPayment(booking.quote.total, useRates())
 
   return (
     <div>
@@ -59,10 +61,16 @@ export function BookingDetail({ booking }: { booking: Booking }) {
               <Building2 className="w-5 h-5" /> Pay by bank transfer
             </h2>
             <p className="text-sm text-muted-foreground mb-6">
-              Transfer {formatMoney(booking.quote.total)} to the account below, quoting{" "}
-              <strong className="font-medium">{booking.reference}</strong> as the reference.
+              Transfer the {formatMoney(advance)} advance to the account below, quoting{" "}
+              <strong className="font-medium">{booking.reference}</strong> as the reference
+              {balance > 0 && <>. The remaining {formatMoney(balance)} is paid when you arrive</>}.
+              You can also send the slip on WhatsApp to{" "}
+              <a href={`https://wa.me/${CONTACT.whatsapp}`} className="underline hover:text-foreground">
+                {CONTACT.phone}
+              </a>
+              .
             </p>
-            <BankDetails reference={booking.reference} amount={booking.quote.total} />
+            <BankDetails reference={booking.reference} amount={advance} />
           </div>
 
           <div className="mt-16 pt-12 border-t border-border">
@@ -146,7 +154,7 @@ function StatusBanner({ booking }: { booking: Booking }) {
       title: "Confirmed — we will see you on the mountain",
       body:
         booking.adminNote ||
-        "Payment verified and your nights are locked in. Nothing else to do for now.",
+        "Advance received and your nights are locked in. The balance is paid when you arrive.",
     },
     rejected: {
       icon: X,
@@ -185,13 +193,15 @@ function Bill({ booking }: { booking: Booking }) {
   const { quote } = booking
   const RATES = useSettings().settings.rates
   const extraGuests = Math.max(0, booking.guests - RATES.includedGuests)
+  const { advance, balance } = splitPayment(quote.total, RATES)
+  const confirmed = booking.status === "confirmed"
 
   return (
     <div className="border border-border">
       <dl className="divide-y divide-border">
         <BillLine
           label={`${formatMoney(RATES.perNight)} × ${plural(quote.nights, "night")}`}
-          sub={`Up to ${plural(RATES.includedGuests, "guest")}`}
+          sub={`Package price, up to ${plural(RATES.includedGuests, "guest")}`}
           value={quote.accommodation}
         />
         {quote.extraGuests > 0 && (
@@ -212,11 +222,17 @@ function Bill({ booking }: { booking: Booking }) {
       </dl>
 
       <div className="flex items-baseline justify-between gap-4 px-6 py-5 bg-secondary border-t border-border">
-        <span className="text-sm tracking-[0.2em] uppercase">
-          {booking.status === "confirmed" ? "Paid in full" : "Total due"}
-        </span>
+        <span className="text-sm tracking-[0.2em] uppercase">Total</span>
         <span className="font-serif text-3xl">{formatMoney(quote.total)}</span>
       </div>
+      <dl className="divide-y divide-border border-t border-border">
+        <BillLine
+          label={confirmed ? "Advance received" : "Advance to confirm"}
+          sub="By bank transfer"
+          value={advance}
+        />
+        {balance > 0 && <BillLine label="Balance" sub="Paid on arrival" value={balance} />}
+      </dl>
     </div>
   )
 }

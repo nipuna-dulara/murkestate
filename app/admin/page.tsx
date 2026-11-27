@@ -108,7 +108,7 @@ function Dashboard({ email }: { email: string }) {
       <header className="bg-navy text-white">
         <div className="max-w-5xl mx-auto px-6 md:px-10 py-5 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="font-serif text-xl">Murk Estate</p>
+            <p className="font-serif text-xl">Murk Nature Resort</p>
             <p className="text-xs tracking-[0.2em] uppercase text-white/60 mt-1">Bookings</p>
           </div>
           <div className="flex items-center gap-4 text-sm">

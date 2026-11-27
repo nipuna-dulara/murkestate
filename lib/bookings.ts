@@ -246,6 +246,12 @@ export function quoteStay(
   }
 }
 
+/** The advance a guest transfers to confirm, and the balance paid on arrival. */
+export function splitPayment(total: number, rates: Rates): { advance: number; balance: number } {
+  const advance = Math.min(rates.advance, total)
+  return { advance, balance: total - advance }
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Availability                                                               */
 /* -------------------------------------------------------------------------- */
@@ -744,6 +750,6 @@ export const STATUS_TONE: Record<BookingStatus, string> = {
 
 export const TRANSPORT_LABELS: Record<TransportChoice, string> = {
   own_4x4: "Driving our own 4x4",
-  hike: "Hiking up from the main road",
-  estate_transfer: "Estate 4x4 transfer (chargeable)",
+  hike: "Walking up from the parking area",
+  estate_transfer: "Resort 4x4 transfer (chargeable)",
 }

@@ -35,6 +35,12 @@ const RATE_FIELDS: { key: keyof Rates; label: string; hint: string; money: boole
     hint: "Guests are split across vehicles by this",
     money: false,
   },
+  {
+    key: "advance",
+    label: "Advance to confirm",
+    hint: "What guests transfer to confirm a booking. The rest is paid on arrival",
+    money: true,
+  },
 ]
 
 const BANK_FIELDS: { key: keyof BankDetails; label: string; wide?: boolean }[] = [

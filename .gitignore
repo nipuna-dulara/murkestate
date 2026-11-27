@@ -16,3 +16,6 @@ node_modules
 .DS_Store
 # Static export output
 out/
+
+# Raw phone photos/videos; optimised copies live in public/media
+media-originals/

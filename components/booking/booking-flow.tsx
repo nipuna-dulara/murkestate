@@ -20,6 +20,7 @@ import {
   formatDate,
   plural,
   quoteStay,
+  splitPayment,
   subscribeToAvailability,
   validateStay,
 } from "@/lib/bookings"
@@ -30,8 +31,8 @@ const STEPS = ["Dates", "Your details", "Review"] as const
 function transportNotes(rates: Rates): Record<TransportChoice, string> {
   return {
     own_4x4: "Genuine high-clearance 4x4 only — crossovers and vans will not make the climb.",
-    hike: "A real uphill walk from the bottom. Pack light and arrive in daylight.",
-    estate_transfer: `${formatMoney(rates.transferPerVehicle)} per vehicle, up to ${rates.transferSeatsPerVehicle} guests.`,
+    hike: "Park in our parking area about 1 km below and walk up. Pack light and arrive in daylight.",
+    estate_transfer: `Not included in the package price: ${formatMoney(rates.transferPerVehicle)} per vehicle, up to ${rates.transferSeatsPerVehicle} guests.`,
   }
 }
 
@@ -186,10 +187,10 @@ export function BookingFlow() {
                     </option>
                   ))}
                 </select>
-                {guests > rates.includedGuests && (
+                {guests > rates.includedGuests && rates.extraGuestPerNight > 0 && (
                   <p className="text-xs text-muted-foreground mt-2">
-                    {formatMoney(rates.perNight)} covers {rates.includedGuests} guests; each
-                    extra guest is {formatMoney(rates.extraGuestPerNight)} per night.
+                    The {formatMoney(rates.perNight)} package covers {rates.includedGuests} guests;
+                    each extra guest is {formatMoney(rates.extraGuestPerNight)} per night.
                   </p>
                 )}
               </div>
@@ -336,10 +337,15 @@ export function BookingFlow() {
                   {formatMoney(quote.total)}
                 </span>
               </div>
+              <dl className="mt-4 space-y-2 text-sm">
+                <Line label="Advance to confirm, by bank transfer" value={splitPayment(quote.total, rates).advance} />
+                <Line label="Balance, paid on arrival" value={splitPayment(quote.total, rates).balance} />
+              </dl>
               <p className="text-xs text-muted-foreground mt-4">
-                Payable by bank transfer. We will show you the account details and your booking
-                reference on the next screen — nothing is charged now, and your dates are held until
-                we have checked your receipt.
+                We will show you the account details and your booking reference on the next screen —
+                nothing is charged now, and your dates are held until we have checked your receipt.
+                The advance is non-refundable if you cancel less than 7 days before arrival.
+                Food is not included; you are welcome to bring your own and use our kitchen.
               </p>
             </div>
           </Step>

@@ -17,6 +17,7 @@ import {
   formatDate,
   nightKeys,
   quoteStay,
+  splitPayment,
   getReceiptUrl,
   plural,
   releaseBooking,
@@ -171,8 +172,16 @@ export function AdminBookingCard({ booking, editedBy }: { booking: Booking; edit
                 />
               )}
               <div className="flex justify-between pt-2 mt-2 border-t border-border font-medium">
-                <dt>Total expected</dt>
+                <dt>Total</dt>
                 <dd>{formatMoney(booking.quote.total)}</dd>
+              </div>
+              <div className="flex justify-between font-medium">
+                <dt>Advance to receive</dt>
+                <dd>{formatMoney(splitPayment(booking.quote.total, rates).advance)}</dd>
+              </div>
+              <div className="flex justify-between text-muted-foreground">
+                <dt>Balance, collected on arrival</dt>
+                <dd>{formatMoney(splitPayment(booking.quote.total, rates).balance)}</dd>
               </div>
               {booking.priceOverridden && (
                 <p className="text-xs text-muted-foreground pt-1">

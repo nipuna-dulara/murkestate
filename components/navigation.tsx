@@ -39,8 +39,9 @@ export function Navigation() {
         transition={{ duration: 0.6, ease: "easeOut" }}
       >
         <div className="flex items-center justify-between px-6 py-4 md:px-8 lg:px-12 text-white">
-          <Link href="/" className="font-serif text-xl md:text-2xl tracking-wide">
-            Murk estate
+          <Link href="/" className="flex items-center gap-3" aria-label="Murk Nature Resort — home">
+            <img src="/brand/murk-emblem.webp" alt="" width={163} height={160} className="h-9 w-auto md:h-10" />
+            <span className="font-serif text-lg md:text-xl tracking-wide">Murk Nature Resort</span>
           </Link>
 
           {/* Desktop */}
@@ -82,12 +83,13 @@ export function Navigation() {
             exit={{ opacity: 0 }}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-              <span className="font-serif italic text-xl">murk estate</span>
+              <span className="font-serif text-lg tracking-wide">Murk Nature Resort</span>
               <button onClick={() => setMenuOpen(false)} aria-label="Close menu">
                 <X className="w-6 h-6" />
               </button>
             </div>
             <div className="flex-1 flex flex-col items-center justify-center gap-6 font-serif text-2xl">
+              <img src="/brand/murk-logo.webp" alt="Murk" width={392} height={480} className="w-28 h-auto mb-4 opacity-90" />
               <Link href="/" onClick={() => setMenuOpen(false)}>
                 Home
               </Link>

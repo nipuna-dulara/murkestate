@@ -16,6 +16,8 @@ export interface Rates {
   includedGuests: number
   transferPerVehicle: number
   transferSeatsPerVehicle: number
+  /** What a guest transfers to confirm; the balance is paid on arrival. */
+  advance: number
 }
 
 export interface BankDetails {
@@ -63,6 +65,7 @@ function normalise(data: Record<string, unknown> | undefined): BookingSettings {
       includedGuests: num(rates.includedGuests, RATES.includedGuests),
       transferPerVehicle: num(rates.transferPerVehicle, RATES.transferPerVehicle),
       transferSeatsPerVehicle: num(rates.transferSeatsPerVehicle, RATES.transferSeatsPerVehicle),
+      advance: num(rates.advance, RATES.advance),
     },
     bank: {
       bankName: str(bank.bankName, BANK_DETAILS.bankName),

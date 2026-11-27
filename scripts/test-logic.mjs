@@ -60,10 +60,18 @@ const base = { checkIn: "2026-09-10", checkOut: "2026-09-12", guests: 2, transpo
 const R = cfg.RATES
 check("2 nights, 2 guests", b.quoteStay(base, R).total, 2 * cfg.RATES.perNight)
 check(
-  "2 nights, 4 guests",
-  b.quoteStay({ ...base, guests: 4 }, R).total,
+  "2 nights, package-full group pays no extra",
+  b.quoteStay({ ...base, guests: R.includedGuests }, R).total,
+  2 * cfg.RATES.perNight,
+)
+check(
+  "2 nights, 2 guests over the package",
+  b.quoteStay({ ...base, guests: R.includedGuests + 2 }, R).total,
   2 * cfg.RATES.perNight + 2 * 2 * cfg.RATES.extraGuestPerNight,
 )
+check("advance is the set amount", b.splitPayment(50_000, R).advance, R.advance)
+check("balance is the rest", b.splitPayment(50_000, R).balance, 50_000 - R.advance)
+check("advance never exceeds the total", b.splitPayment(R.advance - 1, R).balance, 0)
 check("transfer 4 guests = 1 vehicle", b.quoteStay({ ...base, guests: 4, transport: "estate_transfer" }, R).vehicles, 1)
 check("transfer 5 guests = 2 vehicles", b.quoteStay({ ...base, guests: 5, transport: "estate_transfer" }, R).vehicles, 2)
 check("hike is free", b.quoteStay({ ...base, transport: "hike" }, R).transfer, 0)
